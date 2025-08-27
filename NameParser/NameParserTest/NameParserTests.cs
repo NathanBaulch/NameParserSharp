@@ -7,6 +7,12 @@ namespace NameParserTest
     [TestClass]
     public class NameParserTests
     {
+        [TestCleanup]
+        public void Cleanup()
+        {
+            HumanName.ParseMultipleNames = false;
+        }
+
         [TestMethod]
         public void NullInput()
         {
@@ -352,6 +358,7 @@ namespace NameParserTest
             Assert.AreEqual("John", withSuffix.First);
             Assert.AreEqual("Smith", withSuffix.Last);
             Assert.AreEqual("2nd", withSuffix.Suffix);
+            HumanName.Suffixes.Remove("2nd");
         }
 
         /// <summary>
