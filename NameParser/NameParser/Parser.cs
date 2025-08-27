@@ -115,7 +115,7 @@ namespace NameParser
                 && left.Last == right.Last
                 && left.Suffix == right.Suffix
                 &&
-                (string.IsNullOrEmpty(left.Nickname) || string.IsNullOrEmpty(right.Nickname) ||
+                (left._nicknameList.Count == 0 || right._nicknameList.Count == 0 ||
                 left.Nickname == right.Nickname);
         }
 
@@ -272,11 +272,11 @@ namespace NameParser
         /// </summary>
         private void PostProcessFirstnames()
         {
-            if (!string.IsNullOrEmpty(Title)
+            if (_titleList.Count > 0
                 && !FirstNameTitles.Contains(Title.Replace(".", string.Empty))
                 && 1 == _firstList.Count + _lastList.Count)
             {
-                if (_firstList.Any())
+                if (_firstList.Count > 0)
                 {
                     _lastList = _firstList;
                     _firstList = new List<string>();
@@ -333,7 +333,7 @@ namespace NameParser
             // Often, the secondary in a pair of names will contain the last name but not the primary.
             // (eg, John D. and Catherine T. MacArthur). In this case, we should be able to infer
             // the primary's last name from the secondary.
-            if (string.IsNullOrEmpty(Last))
+            if (_lastList.Count == 0)
             {
                 _lastList = AdditionalName._lastList;
             }
@@ -341,7 +341,7 @@ namespace NameParser
             {
                 // for names like "Smith, John And Jane", we'd have to propagate the name backward (possibly through multiple names)
                 var next = AdditionalName;
-                while (next != null && string.IsNullOrEmpty(next.Last))
+                while (next != null && next._lastList.Count == 0)
                 {
                     next._lastList = _lastList;
                     next = next.AdditionalName;
@@ -422,7 +422,7 @@ namespace NameParser
                             _titleList.Add(piece);
                         }
                     }
-                    else if (string.IsNullOrEmpty(First))
+                    else if (_firstList.Count == 0)
                     {
                         _firstList.Add(piece);
                     }
@@ -449,7 +449,7 @@ namespace NameParser
                             _lastList.Add(piece);
                         }
                     }
-                    else if (AdditionalName._lastList.Any() && IsAnInitial(piece))
+                    else if (AdditionalName._lastList.Count > 0 && IsAnInitial(piece))
                     {
                         // the additional name has a last, and this one looks like a middle. we'll save as a middle and later will copy the last name.
                         _middleList.Add(piece);
@@ -478,7 +478,7 @@ namespace NameParser
                         continue;
                     }
 
-                    if (string.IsNullOrEmpty(First))
+                    if (_firstList.Count == 0)
                     {
                         _firstList.Add(piece);
                         continue;
@@ -503,7 +503,7 @@ namespace NameParser
                         // no additional name, so treat this as a last
                         _lastList.Add(piece);
                     }
-                    else if (AdditionalName._lastList.Any() && IsAnInitial(piece))
+                    else if (AdditionalName._lastList.Count > 0 && IsAnInitial(piece))
                     {
                         // the additional name has a last, and this one looks like a middle. we'll save as a middle and later will copy the last name.
                         _middleList.Add(piece);
@@ -526,7 +526,7 @@ namespace NameParser
                 foreach (var piece in lastnamePieces)
                 {
                     // the first one is always a last name, even if it looks like a suffix
-                    if (IsSuffix(piece) && _lastList.Any())
+                    if (IsSuffix(piece) && _lastList.Count > 0)
                     {
                         _suffixList.Add(piece);
                     }
@@ -544,7 +544,7 @@ namespace NameParser
                     {
                         _titleList.Add(piece);
                     }
-                    else if (string.IsNullOrEmpty(First))
+                    else if (_firstList.Count == 0)
                     {
                         _firstList.Add(piece);
                     }
@@ -564,12 +564,12 @@ namespace NameParser
                 }
             }
 
-            IsUnparsable = !_titleList.Any()
-                         && !_firstList.Any()
-                         && !_middleList.Any()
-                         && !_lastList.Any()
-                         && !_suffixList.Any()
-                         && !_nicknameList.Any();
+            IsUnparsable = _titleList.Count == 0
+                         && _firstList.Count == 0
+                         && _middleList.Count == 0
+                         && _lastList.Count == 0
+                         && _suffixList.Count == 0
+                         && _nicknameList.Count == 0;
 
             PostProcessFirstnames();
             PostProcessLastname();
