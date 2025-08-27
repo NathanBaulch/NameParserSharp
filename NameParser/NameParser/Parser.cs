@@ -76,14 +76,14 @@ namespace NameParser
         private string _fullName;
         private string _originalName;
 
-        private IList<string> _titleList;
-        private IList<string> _firstList;
-        private IList<string> _middleList;
-        private IList<string> _lastList;
-        private IList<string> _suffixList;
-        private IList<string> _nicknameList;
-        private IList<string> _lastBaseList;
-        private IList<string> _lastPrefixList;
+        private List<string> _titleList;
+        private List<string> _firstList;
+        private List<string> _middleList;
+        private List<string> _lastList;
+        private List<string> _suffixList;
+        private List<string> _nicknameList;
+        private List<string> _lastBaseList;
+        private List<string> _lastPrefixList;
         private readonly Prefer _prefs;
 
         public HumanName(string fullName, Prefer prefs = Prefer.Default)
@@ -429,7 +429,7 @@ namespace NameParser
                     else if (AreSuffixes(pieces.Skip(i + 1)))
                     {
                         _lastList.Add(piece);
-                        _suffixList = _suffixList.Concat(pieces.Skip(i + 1)).ToList();
+                        _suffixList.AddRange(pieces.Skip(i + 1));
                         break;
                     }
                     else if (!string.IsNullOrEmpty(nxt))
@@ -464,7 +464,7 @@ namespace NameParser
             {
                 // suffix comma: title first middle last [suffix], suffix [suffix] [, suffix]
                 //               parts[0],                         parts[1:...]
-                _suffixList = _suffixList.Concat(parts.Skip(1)).ToList();
+                _suffixList.AddRange(parts.Skip(1));
                 var pieces = ParsePieces(parts[0].Split(' '));
 
                 for (var i = 0; i < pieces.Length; i++)
@@ -487,7 +487,7 @@ namespace NameParser
                     if (AreSuffixes(pieces.Skip(i + 1)))
                     {
                         _lastList.Add(piece);
-                        _suffixList = pieces.Skip(i + 1).Concat(_suffixList).ToList();
+                        _suffixList.InsertRange(0, pieces.Skip(i + 1));
                         break;
                     }
 
@@ -560,7 +560,7 @@ namespace NameParser
 
                 if (parts.Count >= 3 && !string.IsNullOrEmpty(parts[2]))
                 {
-                    _suffixList = _suffixList.Concat(parts.Skip(2)).ToList();
+                    _suffixList.AddRange(parts.Skip(2));
                 }
             }
 
@@ -576,7 +576,7 @@ namespace NameParser
             PostProcessAdditionalName();
         }
 
-        private static void ParseNicknames(ref string fullName, out IList<string> nicknameList)
+        private static void ParseNicknames(ref string fullName, out List<string> nicknameList)
         {
             // this regex is an improvement upon the original in that it adds apostrophes and appropriately captures
             // the nicknames in "john 'jack' kennedy", "richard (dick) nixon" and @"william ""bill"" clinton".
